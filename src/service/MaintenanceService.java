@@ -1,0 +1,47 @@
+package service;
+
+import model.Computer;
+import model.ComputerStatus;
+import model.MaintenanceRequest;
+import model.MaintenanceStatus;
+
+import java.util.ArrayList;
+
+// Handles broken computer reports and maintenance updates
+public class MaintenanceService {
+    private ArrayList<MaintenanceRequest> requests = new ArrayList<>();
+    private int nextId = 1;
+
+    // Student reports a computer problem
+    public MaintenanceRequest reportIssue(Computer pc, String username, String issue) {
+        String id = "MNT-" + nextId;
+        nextId++;
+        MaintenanceRequest req = new MaintenanceRequest(id, pc.getComputerId(), username, issue.trim());
+        requests.add(req);
+        pc.setStatus(ComputerStatus.FAILED);
+        return req;
+    }
+
+    public ArrayList<MaintenanceRequest> getAllRequests() {
+        return requests;
+    }
+
+    // Admin updates the status of a maintenance request
+    public boolean updateStatus(String requestId, MaintenanceStatus newStatus, LabService labService) {
+        for (MaintenanceRequest req : requests) {
+            if (req.getRequestId().equalsIgnoreCase(requestId.trim())) {
+                req.setStatus(newStatus);
+                Computer pc = labService.findById(req.getComputerId());
+                if (pc != null) {
+                    if (newStatus == MaintenanceStatus.IN_PROGRESS) {
+                        pc.setStatus(ComputerStatus.UNDER_MAINTENANCE);
+                    } else if (newStatus == MaintenanceStatus.COMPLETED) {
+                        pc.setStatus(ComputerStatus.AVAILABLE);
+                    }
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+}
