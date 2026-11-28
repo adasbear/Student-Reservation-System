@@ -1,0 +1,85 @@
+package service;
+
+import model.Computer;
+import model.ComputerStatus;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+
+// Manages all 120 computers in the lab
+public class LabService {
+    private ArrayList<Computer> computers = new ArrayList<>();
+    private HashMap<String, Computer> computerMap = new HashMap<>();
+
+    public LabService() {
+        // Create 120 computers across Lab-A, Lab-B, and Lab-C
+        for (int i = 1; i <= 120; i++) {
+            String id = String.format("PC-%03d", i);
+            String name = "LabPC-" + i;
+            String room;
+            if (i <= 40) {
+                room = "Lab-A";
+            } else if (i <= 80) {
+                room = "Lab-B";
+            } else {
+                room = "Lab-C";
+            }
+
+            ComputerStatus status = ComputerStatus.AVAILABLE;
+            if (i % 25 == 0) {
+                status = ComputerStatus.FAILED;
+            } else if (i % 19 == 0) {
+                status = ComputerStatus.UNDER_MAINTENANCE;
+            } else if (i % 15 == 0) {
+                status = ComputerStatus.OCCUPIED;
+            }
+
+            Computer pc = new Computer(id, name, room, status);
+            computers.add(pc);
+            computerMap.put(id, pc);
+        }
+    }
+
+    public ArrayList<Computer> getAllComputers() {
+        return computers;
+    }
+
+    // Return only computers that are available right now
+    public ArrayList<Computer> getAvailableComputers() {
+        ArrayList<Computer> list = new ArrayList<>();
+        for (Computer pc : computers) {
+            if (pc.getStatus() == ComputerStatus.AVAILABLE) {
+                list.add(pc);
+            }
+        }
+        return list;
+    }
+
+    public Computer findById(String id) {
+        if (id == null) {
+            return null;
+        }
+        return computerMap.get(id.trim().toUpperCase());
+    }
+
+    public boolean addComputer(String id, String name, String room) {
+        String key = id.trim().toUpperCase();
+        if (computerMap.containsKey(key)) {
+            return false;
+        }
+        Computer pc = new Computer(key, name.trim(), room.trim(), ComputerStatus.AVAILABLE);
+        computers.add(pc);
+        computerMap.put(key, pc);
+        return true;
+    }
+
+    public int countByStatus(ComputerStatus status) {
+        int count = 0;
+        for (Computer pc : computers) {
+            if (pc.getStatus() == status) {
+                count++;
+            }
+        }
+        return count;
+    }
+}
