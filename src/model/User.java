@@ -1,0 +1,34 @@
+package model;
+
+// Base class for all users in the lab system
+public abstract class User {
+    private String username;
+    private String password;
+    private String fullName;
+    private UserRole role;
+
+    public User(String username, String password, String fullName, UserRole role) {
+        this.username = username;
+        this.password = password;
+        this.fullName = fullName;
+        this.role = role;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public boolean checkPassword(String input) {
+        return password.equals(input);
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+
+    public abstract String getRoleDescription();
+}
