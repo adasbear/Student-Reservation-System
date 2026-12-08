@@ -26,6 +26,16 @@ public class MaintenanceService {
         return requests;
     }
 
+    public int getPendingCount() {
+        int count = 0;
+        for (MaintenanceRequest req : requests) {
+            if (req.getStatus() == MaintenanceStatus.PENDING) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     // Admin updates the status of a maintenance request
     public boolean updateStatus(String requestId, MaintenanceStatus newStatus, LabService labService) {
         for (MaintenanceRequest req : requests) {
