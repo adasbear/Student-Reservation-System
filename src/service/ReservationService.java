@@ -58,6 +58,16 @@ public class ReservationService {
         return allReservations;
     }
 
+    public int getActiveReservationCount() {
+        int count = 0;
+        for (Reservation r : allReservations) {
+            if (r.isActive()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     // Cancel an active reservation owned by the student
     public boolean cancelReservation(String reservationId, String username, LabService labService) {
         for (Reservation r : allReservations) {
