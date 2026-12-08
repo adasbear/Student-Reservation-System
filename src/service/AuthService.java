@@ -45,4 +45,8 @@ public class AuthService {
         users.put(key, student);
         return true;
     }
+
+    public int getUserCount() {
+        return users.size();
+    }
 }
