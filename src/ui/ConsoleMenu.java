@@ -109,6 +109,7 @@ public class ConsoleMenu {
             System.out.println("2. Reserve a Computer");
             System.out.println("3. Cancel a Reservation");
             System.out.println("4. Report a Failed Computer");
+            System.out.println("5. Search Computers by Software");
             System.out.println("0. Logout");
             System.out.print("Choose an option: ");
 
@@ -122,6 +123,8 @@ public class ConsoleMenu {
                 cancelReservationFlow(student);
             } else if (choice.equals("4")) {
                 reportFailedFlow(student);
+            } else if (choice.equals("5")) {
+                searchSoftwareFlow();
             } else if (choice.equals("0")) {
                 System.out.println("Logged out.");
                 break;
@@ -142,7 +145,10 @@ public class ConsoleMenu {
             System.out.println("Lab Summary -> Total: " + total
                     + " | Available: " + available
                     + " | Reserved: " + reserved
-                    + " | Failed: " + failed);
+                    + " | Failed: " + failed
+                    + " | Active Bookings: " + reservationService.getActiveReservationCount()
+                    + " | Pending Issues: " + maintenanceService.getPendingCount()
+                    + " | Users: " + authService.getUserCount());
             System.out.println("1. View All Computers");
             System.out.println("2. Add a Computer");
             System.out.println("3. View All Reservations");
@@ -178,6 +184,20 @@ public class ConsoleMenu {
         }
         if (list.size() > limit) {
             System.out.println("... showing first 20 of " + list.size() + " available computers.");
+        }
+    }
+
+    private void searchSoftwareFlow() {
+        System.out.print("Enter software name (example: Java, Python, MATLAB, MS Office): ");
+        String software = scanner.nextLine();
+        ArrayList<Computer> matches = labService.searchBySoftware(software);
+        System.out.println("\n--- Available Computers with " + software.trim() + " (" + matches.size() + ") ---");
+        int limit = Math.min(matches.size(), 20);
+        for (int i = 0; i < limit; i++) {
+            System.out.println(matches.get(i));
+        }
+        if (matches.size() > limit) {
+            System.out.println("... showing first 20 of " + matches.size() + " matching computers.");
         }
     }
 
