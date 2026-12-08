@@ -35,6 +35,16 @@ public class LabService {
             }
 
             Computer pc = new Computer(id, name, room, status);
+            pc.addSoftware("MS Office");
+            if (i % 2 == 0) {
+                pc.addSoftware("Java");
+            }
+            if (i % 3 == 0) {
+                pc.addSoftware("Python");
+            }
+            if (i % 5 == 0) {
+                pc.addSoftware("MATLAB");
+            }
             computers.add(pc);
             computerMap.put(id, pc);
         }
@@ -53,6 +63,17 @@ public class LabService {
             }
         }
         return list;
+    }
+
+    // Find available computers that have the given software
+    public ArrayList<Computer> searchBySoftware(String software) {
+        ArrayList<Computer> matches = new ArrayList<>();
+        for (Computer pc : computers) {
+            if (pc.getStatus() == ComputerStatus.AVAILABLE && pc.hasSoftware(software)) {
+                matches.add(pc);
+            }
+        }
+        return matches;
     }
 
     public Computer findById(String id) {
