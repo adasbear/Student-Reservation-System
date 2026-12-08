@@ -1,17 +1,21 @@
 package model;
 
+import java.util.HashSet;
+
 // Represents one computer in the lab
 public class Computer {
     private String computerId;
     private String name;
     private String room;
     private ComputerStatus status;
+    private HashSet<String> installedSoftware;
 
     public Computer(String computerId, String name, String room, ComputerStatus status) {
         this.computerId = computerId;
         this.name = name;
         this.room = room;
         this.status = status;
+        this.installedSoftware = new HashSet<>();
     }
 
     public String getComputerId() {
@@ -34,8 +38,27 @@ public class Computer {
         this.status = status;
     }
 
+    public HashSet<String> getInstalledSoftware() {
+        return installedSoftware;
+    }
+
+    public void addSoftware(String software) {
+        if (software != null && !software.trim().isEmpty()) {
+            installedSoftware.add(software.trim());
+        }
+    }
+
+    public boolean hasSoftware(String query) {
+        for (String sw : installedSoftware) {
+            if (sw.equalsIgnoreCase(query.trim())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public String toString() {
-        return computerId + " | " + name + " | " + room + " | " + status;
+        return computerId + " | " + name + " | " + room + " | " + status + " | Software: " + installedSoftware;
     }
 }
