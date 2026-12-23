@@ -68,6 +68,24 @@ public class ReservationService {
         return count;
     }
 
+    // Cancel all active reservations for one computer (used when the computer is removed)
+    public int cancelAllForComputer(String computerId) {
+        if (computerId == null) {
+            return 0;
+        }
+        int cancelled = 0;
+        ArrayList<Reservation> list = reservationsByComputer.get(computerId.trim().toUpperCase());
+        if (list != null) {
+            for (Reservation r : list) {
+                if (r.isActive()) {
+                    r.cancel();
+                    cancelled++;
+                }
+            }
+        }
+        return cancelled;
+    }
+
     // Cancel an active reservation owned by the student
     public boolean cancelReservation(String reservationId, String username, LabService labService) {
         for (Reservation r : allReservations) {
