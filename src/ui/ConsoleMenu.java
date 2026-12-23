@@ -153,6 +153,9 @@ public class ConsoleMenu {
             System.out.println("2. Add a Computer");
             System.out.println("3. View All Reservations");
             System.out.println("4. View & Update Maintenance Requests");
+            System.out.println("5. Remove Computer");
+            System.out.println("6. Update Computer Status");
+            System.out.println("7. View Registered Users");
             System.out.println("0. Logout");
             System.out.print("Choose an option: ");
 
@@ -166,6 +169,12 @@ public class ConsoleMenu {
                 showAllReservations();
             } else if (choice.equals("4")) {
                 manageMaintenanceFlow();
+            } else if (choice.equals("5")) {
+                removeComputerFlow();
+            } else if (choice.equals("6")) {
+                updateComputerStatusFlow();
+            } else if (choice.equals("7")) {
+                showAllUsers();
             } else if (choice.equals("0")) {
                 System.out.println("Admin logged out.");
                 break;
@@ -284,6 +293,64 @@ public class ConsoleMenu {
         System.out.println("\n--- All Reservations ---");
         for (Reservation r : list) {
             System.out.println(r);
+        }
+    }
+
+    private void removeComputerFlow() {
+        System.out.print("Enter Computer ID to remove (example: PC-121): ");
+        String id = scanner.nextLine().trim();
+        Computer pc = labService.findById(id);
+        if (pc == null) {
+            System.out.println("Computer not found.");
+            return;
+        }
+        int cancelled = reservationService.cancelAllForComputer(pc.getComputerId());
+        if (labService.removeComputer(pc.getComputerId())) {
+            System.out.println("Computer " + pc.getComputerId() + " removed. Active reservations cancelled: " + cancelled + ".");
+        } else {
+            System.out.println("Could not remove that computer.");
+        }
+    }
+
+    private void updateComputerStatusFlow() {
+        System.out.print("Enter Computer ID (example: PC-001): ");
+        String id = scanner.nextLine().trim();
+        Computer pc = labService.findById(id);
+        if (pc == null) {
+            System.out.println("Computer not found.");
+            return;
+        }
+        System.out.println("Current status of " + pc.getComputerId() + ": " + pc.getStatus());
+        System.out.println("1. Available   2. Reserved   3. Occupied   4. Maintenance");
+        String statusChoice = scanner.nextLine().trim();
+
+        ComputerStatus newStatus = null;
+        if (statusChoice.equals("1")) {
+            newStatus = ComputerStatus.AVAILABLE;
+        } else if (statusChoice.equals("2")) {
+            newStatus = ComputerStatus.RESERVED;
+        } else if (statusChoice.equals("3")) {
+            newStatus = ComputerStatus.OCCUPIED;
+        } else if (statusChoice.equals("4")) {
+            newStatus = ComputerStatus.UNDER_MAINTENANCE;
+        }
+
+        if (newStatus != null && labService.updateComputerStatus(pc.getComputerId(), newStatus)) {
+            System.out.println("Status of " + pc.getComputerId() + " updated to " + newStatus + ".");
+        } else {
+            System.out.println("Invalid status choice.");
+        }
+    }
+
+    private void showAllUsers() {
+        ArrayList<User> users = authService.getAllUsers();
+        if (users.isEmpty()) {
+            System.out.println("No registered users.");
+            return;
+        }
+        System.out.println("\n--- Registered Users (" + users.size() + ") ---");
+        for (User u : users) {
+            System.out.println(u.getUsername() + " | " + u.getRole());
         }
     }
 

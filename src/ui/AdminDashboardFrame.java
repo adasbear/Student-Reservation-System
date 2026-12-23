@@ -1,6 +1,7 @@
 package ui;
 
 import model.Computer;
+import model.ComputerStatus;
 import model.MaintenanceRequest;
 import model.MaintenanceStatus;
 import model.Reservation;
@@ -19,6 +20,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
+import javax.swing.BoxLayout;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -79,14 +81,29 @@ public class AdminDashboardFrame extends JFrame {
         JButton refreshButton = UiTheme.secondaryButton("Refresh");
         filterPanel.add(refreshButton);
 
-        // Action buttons
-        JPanel buttonPanel = UiTheme.transparentPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        // Action buttons, in two rows so they fit in the card
+        JPanel buttonPanel = UiTheme.transparentPanel();
+        buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
+
+        JPanel rowOne = UiTheme.transparentPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         JButton addButton = UiTheme.primaryButton("Add Computer");
+        JButton removeButton = UiTheme.secondaryButton("Remove Computer");
+        JButton statusButton = UiTheme.secondaryButton("Update Status");
+        rowOne.add(addButton);
+        rowOne.add(removeButton);
+        rowOne.add(statusButton);
+
+        JPanel rowTwo = UiTheme.transparentPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         JButton reservationsButton = UiTheme.secondaryButton("View All Reservations");
         JButton maintenanceButton = UiTheme.secondaryButton("Maintenance Requests");
-        buttonPanel.add(addButton);
-        buttonPanel.add(reservationsButton);
-        buttonPanel.add(maintenanceButton);
+        JButton usersButton = UiTheme.secondaryButton("View Registered Users");
+        rowTwo.add(reservationsButton);
+        rowTwo.add(maintenanceButton);
+        rowTwo.add(usersButton);
+
+        buttonPanel.add(rowOne);
+        buttonPanel.add(javax.swing.Box.createVerticalStrut(8));
+        buttonPanel.add(rowTwo);
 
         card.add(filterPanel, BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
@@ -104,8 +121,11 @@ public class AdminDashboardFrame extends JFrame {
         roomBox.addActionListener(e -> refresh());
         refreshButton.addActionListener(e -> refresh());
         addButton.addActionListener(e -> addComputer());
+        removeButton.addActionListener(e -> removeComputer());
+        statusButton.addActionListener(e -> updateComputerStatus());
         reservationsButton.addActionListener(e -> showAllReservations());
         maintenanceButton.addActionListener(e -> manageMaintenance());
+        usersButton.addActionListener(e -> showAllUsers());
         logoutButton.addActionListener(e -> logout());
 
         refresh();
@@ -224,6 +244,111 @@ public class AdminDashboardFrame extends JFrame {
                     "Maintenance Requests", JOptionPane.WARNING_MESSAGE);
         }
         refresh();
+    }
+
+    private void removeComputer() {
+        String id = JOptionPane.showInputDialog(this, "Computer ID to remove (example: PC-121):",
+                "Remove Computer", JOptionPane.PLAIN_MESSAGE);
+        if (id == null) {
+            return;
+        }
+        if (id.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter a computer ID.",
+                    "Remove Computer", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Computer pc = labService.findById(id);
+        if (pc == null) {
+            JOptionPane.showMessageDialog(this, "Computer not found.",
+                    "Remove Computer", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int answer = JOptionPane.showConfirmDialog(this,
+                "Remove " + pc.getComputerId() + " (" + pc.getName() + ") from " + pc.getRoom() + "?\n"
+                        + "Active reservations for this computer will be cancelled.",
+                "Remove Computer", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        String removedId = pc.getComputerId();
+        int cancelled = reservationService.cancelAllForComputer(removedId);
+        if (labService.removeComputer(removedId)) {
+            JOptionPane.showMessageDialog(this,
+                    "Computer " + removedId + " removed.\nActive reservations cancelled: " + cancelled + ".",
+                    "Remove Computer", JOptionPane.INFORMATION_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(this, "Could not remove that computer.",
+                    "Remove Computer", JOptionPane.WARNING_MESSAGE);
+        }
+        refresh();
+    }
+
+    private void updateComputerStatus() {
+        String id = JOptionPane.showInputDialog(this, "Computer ID (example: PC-001):",
+                "Update Status", JOptionPane.PLAIN_MESSAGE);
+        if (id == null) {
+            return;
+        }
+        if (id.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter a computer ID.",
+                    "Update Status", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Computer pc = labService.findById(id);
+        if (pc == null) {
+            JOptionPane.showMessageDialog(this, "Computer not found.",
+                    "Update Status", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String[] options = {"Available", "Reserved", "Occupied", "Maintenance"};
+        String choice = (String) JOptionPane.showInputDialog(this,
+                "Current status of " + pc.getComputerId() + ": " + pc.getStatus() + "\nChoose new status:",
+                "Update Status",
+                JOptionPane.PLAIN_MESSAGE,
+                null,
+                options,
+                options[0]);
+        if (choice == null) {
+            return;
+        }
+
+        ComputerStatus newStatus;
+        if (choice.equals("Reserved")) {
+            newStatus = ComputerStatus.RESERVED;
+        } else if (choice.equals("Occupied")) {
+            newStatus = ComputerStatus.OCCUPIED;
+        } else if (choice.equals("Maintenance")) {
+            newStatus = ComputerStatus.UNDER_MAINTENANCE;
+        } else {
+            newStatus = ComputerStatus.AVAILABLE;
+        }
+
+        if (labService.updateComputerStatus(pc.getComputerId(), newStatus)) {
+            JOptionPane.showMessageDialog(this,
+                    "Status of " + pc.getComputerId() + " changed to " + newStatus + ".",
+                    "Update Status", JOptionPane.INFORMATION_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(this, "Could not update status.",
+                    "Update Status", JOptionPane.WARNING_MESSAGE);
+        }
+        refresh();
+    }
+
+    private void showAllUsers() {
+        ArrayList<User> users = authService.getAllUsers();
+        if (users.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No registered users.",
+                    "Registered Users", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (User u : users) {
+            sb.append(u.getUsername()).append("  -  ").append(u.getRole()).append("\n");
+        }
+        showTextDialog("Registered Users", sb.toString());
     }
 
     // Show read-only text in a scrollable message dialog
