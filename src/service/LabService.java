@@ -94,6 +94,27 @@ public class LabService {
         return true;
     }
 
+    // Remove a computer from the lab by id
+    public boolean removeComputer(String id) {
+        Computer pc = findById(id);
+        if (pc == null) {
+            return false;
+        }
+        computers.remove(pc);
+        computerMap.remove(pc.getComputerId());
+        return true;
+    }
+
+    // Change the status of a computer by id
+    public boolean updateComputerStatus(String id, ComputerStatus status) {
+        Computer pc = findById(id);
+        if (pc == null || status == null) {
+            return false;
+        }
+        pc.setStatus(status);
+        return true;
+    }
+
     public int countByStatus(ComputerStatus status) {
         int count = 0;
         for (Computer pc : computers) {
