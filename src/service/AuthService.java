@@ -5,6 +5,7 @@ import model.Student;
 import model.User;
 import model.UserRole;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 // Handles login and student account registration
@@ -48,5 +49,10 @@ public class AuthService {
 
     public int getUserCount() {
         return users.size();
+    }
+
+    // Return all registered users (used by the admin View Registered Users option)
+    public ArrayList<User> getAllUsers() {
+        return new ArrayList<>(users.values());
     }
 }
