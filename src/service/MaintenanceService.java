@@ -26,6 +26,17 @@ public class MaintenanceService {
         return requests;
     }
 
+    // Return only the requests that are still pending
+    public ArrayList<MaintenanceRequest> getPendingRequests() {
+        ArrayList<MaintenanceRequest> pending = new ArrayList<>();
+        for (MaintenanceRequest req : requests) {
+            if (req.getStatus() == MaintenanceStatus.PENDING) {
+                pending.add(req);
+            }
+        }
+        return pending;
+    }
+
     public int getPendingCount() {
         int count = 0;
         for (MaintenanceRequest req : requests) {
