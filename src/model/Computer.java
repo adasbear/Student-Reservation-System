@@ -30,6 +30,14 @@ public class Computer {
         return room;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setRoom(String room) {
+        this.room = room;
+    }
+
     public ComputerStatus getStatus() {
         return status;
     }
