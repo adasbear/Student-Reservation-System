@@ -3,11 +3,14 @@ package service;
 import model.Computer;
 import model.ComputerStatus;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
 // Manages all 120 computers in the lab
-public class LabService {
+public class LabService implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private ArrayList<Computer> computers = new ArrayList<>();
     private HashMap<String, Computer> computerMap = new HashMap<>();
 

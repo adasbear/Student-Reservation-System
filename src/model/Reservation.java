@@ -1,7 +1,11 @@
 package model;
 
+import java.io.Serializable;
+
 // Stores a computer reservation made by a student
-public class Reservation {
+public class Reservation implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String reservationId;
     private String computerId;
     private String username;

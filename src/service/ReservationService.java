@@ -4,11 +4,14 @@ import model.Computer;
 import model.ComputerStatus;
 import model.Reservation;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
 // Handles creating and cancelling computer reservations
-public class ReservationService {
+public class ReservationService implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private ArrayList<Reservation> allReservations = new ArrayList<>();
     private HashMap<String, ArrayList<Reservation>> reservationsByComputer = new HashMap<>();
     private int nextId = 1;

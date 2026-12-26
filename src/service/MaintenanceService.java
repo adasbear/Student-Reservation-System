@@ -5,10 +5,13 @@ import model.ComputerStatus;
 import model.MaintenanceRequest;
 import model.MaintenanceStatus;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
 // Handles broken computer reports and maintenance updates
-public class MaintenanceService {
+public class MaintenanceService implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private ArrayList<MaintenanceRequest> requests = new ArrayList<>();
     private int nextId = 1;
 

@@ -7,11 +7,14 @@ import model.User;
 import model.UserRole;
 import model.Worker;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
 // Handles login and student account registration
-public class AuthService {
+public class AuthService implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private HashMap<String, User> users = new HashMap<>();
     private String lastLoginMessage = "Wrong username, password, or role.";
 

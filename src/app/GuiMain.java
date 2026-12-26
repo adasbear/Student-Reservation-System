@@ -1,6 +1,7 @@
 package app;
 
 import service.AuthService;
+import service.DataStore;
 import service.LabService;
 import service.MaintenanceService;
 import service.ReservationService;
@@ -14,13 +15,22 @@ import javax.swing.SwingUtilities;
  */
 public class GuiMain {
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            // Create the same service objects the console uses, and share them with the GUI
-            AuthService authService = new AuthService();
-            LabService labService = new LabService();
-            ReservationService reservationService = new ReservationService();
-            MaintenanceService maintenanceService = new MaintenanceService();
+        // Load saved data if it exists, otherwise start with the default seed data
+        DataStore.Data data = DataStore.load();
+        if (data == null) {
+            data = new DataStore.Data(new AuthService(), new LabService(),
+                    new ReservationService(), new MaintenanceService());
+        }
+        final DataStore.Data savedData = data;
+        // Save all changes when the app closes
+        DataStore.installShutdownHook(savedData);
 
+        final AuthService authService = savedData.authService;
+        final LabService labService = savedData.labService;
+        final ReservationService reservationService = savedData.reservationService;
+        final MaintenanceService maintenanceService = savedData.maintenanceService;
+
+        SwingUtilities.invokeLater(() -> {
             LoginFrame login = new LoginFrame(authService, labService, reservationService, maintenanceService);
             login.setVisible(true);
         });

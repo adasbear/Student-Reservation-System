@@ -1,9 +1,12 @@
 package model;
 
+import java.io.Serializable;
 import java.util.HashSet;
 
 // Represents one computer in the lab
-public class Computer {
+public class Computer implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String computerId;
     private String name;
     private String room;

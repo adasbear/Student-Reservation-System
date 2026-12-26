@@ -1,7 +1,11 @@
 package model;
 
+import java.io.Serializable;
+
 // Stores a problem report for a broken computer
-public class MaintenanceRequest {
+public class MaintenanceRequest implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String requestId;
     private String computerId;
     private String reportedBy;
