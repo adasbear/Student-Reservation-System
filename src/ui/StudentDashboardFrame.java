@@ -47,8 +47,7 @@ public class StudentDashboardFrame extends JFrame {
         this.reservationService = reservationService;
         this.maintenanceService = maintenanceService;
 
-        String roleName = roleName(student);
-        setTitle(roleName + " Dashboard - " + student.getFullName());
+        setTitle("Student Dashboard - " + student.getFullName());
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1000, 640);
         setMinimumSize(new Dimension(860, 520));
@@ -62,7 +61,7 @@ public class StudentDashboardFrame extends JFrame {
         JButton logoutButton = UiTheme.ghostButton("Logout");
         JLabel welcome = UiTheme.label("Welcome, " + student.getFullName()
                 + " (" + student.getUsername() + ")", UiTheme.regular(13), UiTheme.MINT);
-        root.add(UiTheme.header(roleName + " Portal", "Computer Lab", welcome, logoutButton),
+        root.add(UiTheme.header("Student Portal", "Computer Lab", welcome, logoutButton),
                 BorderLayout.NORTH);
 
         // White card with search row, table, and action buttons
@@ -101,7 +100,7 @@ public class StudentDashboardFrame extends JFrame {
         content.add(card, BorderLayout.CENTER);
         root.add(content, BorderLayout.CENTER);
 
-        root.add(UiTheme.footer("Shaggar Institute of Technology  ·  " + roleName + " Portal  ·  "
+        root.add(UiTheme.footer("Shaggar Institute of Technology  ·  Student Portal  ·  "
                 + "Select a computer to reserve it or report a problem."), BorderLayout.SOUTH);
 
         searchButton.addActionListener(e -> {
@@ -119,22 +118,6 @@ public class StudentDashboardFrame extends JFrame {
         logoutButton.addActionListener(e -> logout());
 
         refreshTable();
-    }
-
-    // Readable role name for the window title and header
-    private static String roleName(User user) {
-        switch (user.getRole()) {
-            case STUDENT:
-                return "Student";
-            case TEACHER:
-                return "Teacher";
-            case WORKER:
-                return "Worker";
-            case ADMIN:
-                return "Administrator";
-            default:
-                return "User";
-        }
     }
 
     // Reload the table from LabService, using the last search text

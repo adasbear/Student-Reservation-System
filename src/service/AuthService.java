@@ -2,10 +2,8 @@ package service;
 
 import model.Administrator;
 import model.Student;
-import model.Teacher;
 import model.User;
 import model.UserRole;
-import model.Worker;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -22,8 +20,6 @@ public class AuthService implements Serializable {
         // Add some default accounts for testing
         users.put("student1", new Student("student1", "1234", "Abebe Bikila", "Biotechnology"));
         users.put("student2", new Student("student2", "1234", "Sara Tadesse", "Biotechnology"));
-        users.put("teacher1", new Teacher("teacher1", "1234", "Tewodros Alemu", "Computer Science"));
-        users.put("worker1", new Worker("worker1", "1234", "Marta Girma", "Lab Support"));
         users.put("admin1", new Administrator("admin1", "admin123", "Lab Admin"));
     }
 
@@ -72,9 +68,13 @@ public class AuthService implements Serializable {
             return;
         }
         for (User user : loaded) {
-            if (user != null && user.getUsername() != null) {
-                users.put(user.getUsername().trim().toLowerCase(), user);
+            if (user == null || user.getUsername() == null) {
+                continue;
             }
+            if (user.getRole() != UserRole.STUDENT && user.getRole() != UserRole.ADMIN) {
+                continue;
+            }
+            users.put(user.getUsername().trim().toLowerCase(), user);
         }
     }
 

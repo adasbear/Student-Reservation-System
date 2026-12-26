@@ -6,10 +6,8 @@ import model.MaintenanceRequest;
 import model.MaintenanceStatus;
 import model.Reservation;
 import model.Student;
-import model.Teacher;
 import model.User;
 import model.UserRole;
-import model.Worker;
 import model.Administrator;
 
 import java.io.File;
@@ -130,10 +128,6 @@ public class SupabaseStore {
             User user;
             if (role.equals("STUDENT")) {
                 user = new Student(username, password, fullName, department);
-            } else if (role.equals("TEACHER")) {
-                user = new Teacher(username, password, fullName, department);
-            } else if (role.equals("WORKER")) {
-                user = new Worker(username, password, fullName, department);
             } else if (role.equals("ADMIN")) {
                 user = new Administrator(username, password, fullName);
             } else {
@@ -286,12 +280,6 @@ public class SupabaseStore {
     private static String departmentOf(User u) {
         if (u instanceof Student) {
             return ((Student) u).getDepartment();
-        }
-        if (u instanceof Teacher) {
-            return ((Teacher) u).getDepartment();
-        }
-        if (u instanceof Worker) {
-            return ((Worker) u).getDepartment();
         }
         return "";
     }
