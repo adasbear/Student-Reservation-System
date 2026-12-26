@@ -17,6 +17,9 @@ public class MaintenanceService implements Serializable {
 
     // Student reports a computer problem
     public MaintenanceRequest reportIssue(Computer pc, String username, String issue) {
+        if (pc == null || issue == null || issue.trim().isEmpty()) {
+            return null;
+        }
         String id = "MNT-" + nextId;
         nextId++;
         MaintenanceRequest req = new MaintenanceRequest(id, pc.getComputerId(), username, issue.trim());

@@ -268,10 +268,20 @@ public class ConsoleMenu {
             System.out.println("Computer not found.");
             return;
         }
-        System.out.print("Describe the problem: ");
-        String issue = scanner.nextLine();
+        String issue = "";
+        while (issue.trim().isEmpty()) {
+            System.out.print("Describe the problem: ");
+            issue = scanner.nextLine();
+            if (issue.trim().isEmpty()) {
+                System.out.println("Please describe the problem.");
+            }
+        }
 
         MaintenanceRequest req = maintenanceService.reportIssue(pc, student.getUsername(), issue);
+        if (req == null) {
+            System.out.println("Could not save the report.");
+            return;
+        }
         System.out.println("Report saved: " + req);
     }
 

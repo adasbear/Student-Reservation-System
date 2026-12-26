@@ -200,12 +200,19 @@ public class StudentDashboardFrame extends JFrame {
         if (pc == null) {
             return;
         }
-        String issue = JOptionPane.showInputDialog(this,
-                "Describe the problem with " + pc.getComputerId() + ":",
-                "Report Problem", JOptionPane.PLAIN_MESSAGE);
-        if (issue == null) {
+        javax.swing.JTextArea issueArea = new javax.swing.JTextArea(4, 28);
+        issueArea.setLineWrap(true);
+        issueArea.setWrapStyleWord(true);
+        JPanel panel = new JPanel(new BorderLayout(0, 8));
+        panel.add(UiTheme.label("Describe the problem with " + pc.getComputerId() + ":",
+                UiTheme.medium(12), UiTheme.SUB_DARK), BorderLayout.NORTH);
+        panel.add(new JScrollPane(issueArea), BorderLayout.CENTER);
+        int answer = JOptionPane.showConfirmDialog(this, panel, "Report Problem",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (answer != JOptionPane.OK_OPTION) {
             return;
         }
+        String issue = issueArea.getText();
         if (issue.trim().isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please describe the problem.",
                     "Report Problem", JOptionPane.WARNING_MESSAGE);
@@ -213,6 +220,11 @@ public class StudentDashboardFrame extends JFrame {
         }
 
         MaintenanceRequest req = maintenanceService.reportIssue(pc, student.getUsername(), issue);
+        if (req == null) {
+            JOptionPane.showMessageDialog(this, "Could not save the report.",
+                    "Report Problem", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         JOptionPane.showMessageDialog(this, "Report saved: " + req,
                 "Report Problem", JOptionPane.INFORMATION_MESSAGE);
         refreshTable();
