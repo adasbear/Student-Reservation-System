@@ -13,6 +13,42 @@ public class ReservationService {
     private HashMap<String, ArrayList<Reservation>> reservationsByComputer = new HashMap<>();
     private int nextId = 1;
 
+    // Store a time range in minutes from midnight, or null if the text is not a valid range
+    private static int[] parseRange(String slot) {
+        if (slot == null) {
+            return null;
+        }
+        String text = slot.trim();
+        String[] parts = text.split("-");
+        if (parts.length != 2) {
+            return null;
+        }
+        int start = parseTime(parts[0].trim());
+        int end = parseTime(parts[1].trim());
+        if (start < 0 || end < 0) {
+            return null;
+        }
+        return new int[]{start, end};
+    }
+
+    // Convert HH:MM to minutes, or -1 if it is not a valid time
+    private static int parseTime(String text) {
+        String[] p = text.split(":");
+        if (p.length != 2) {
+            return -1;
+        }
+        try {
+            int hour = Integer.parseInt(p[0].trim());
+            int minute = Integer.parseInt(p[1].trim());
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+                return -1;
+            }
+            return hour * 60 + minute;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
     // Reserve a computer if there is no time conflict
     public String reserveComputer(Computer pc, String username, String timeSlot) {
         if (pc == null) {
@@ -22,11 +58,29 @@ public class ReservationService {
             return "Cannot reserve " + pc.getComputerId() + " because it is " + pc.getStatus() + ".";
         }
 
+        int[] newRange = parseRange(timeSlot);
+        if (newRange != null && newRange[0] >= newRange[1]) {
+            return "Time slot must start before it ends (example: 09:00-11:00).";
+        }
+
         ArrayList<Reservation> list = reservationsByComputer.get(pc.getComputerId());
         if (list != null) {
             for (Reservation r : list) {
-                if (r.isActive() && r.getTimeSlot().equalsIgnoreCase(timeSlot.trim())) {
-                    return "Sorry, " + pc.getComputerId() + " is already reserved for " + timeSlot.trim() + ".";
+                if (!r.isActive()) {
+                    continue;
+                }
+                int[] oldRange = parseRange(r.getTimeSlot());
+                boolean clash;
+                if (newRange != null && oldRange != null && oldRange[0] < oldRange[1]) {
+                    // Both slots are real time ranges: check real overlap
+                    clash = newRange[0] < oldRange[1] && oldRange[0] < newRange[1];
+                } else {
+                    // Fall back to the old exact-text check
+                    clash = r.getTimeSlot().equalsIgnoreCase(timeSlot.trim());
+                }
+                if (clash) {
+                    return "Sorry, " + pc.getComputerId() + " is already reserved for " + r.getTimeSlot()
+                            + ", which clashes with " + timeSlot.trim() + ".";
                 }
             }
         } else {

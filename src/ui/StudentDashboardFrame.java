@@ -146,7 +146,7 @@ public class StudentDashboardFrame extends JFrame {
             return;
         }
         String slot = JOptionPane.showInputDialog(this,
-                "Enter time slot (example: 10:00-12:00):",
+                "Enter time slot as start-end (example: 09:00-11:00):",
                 "Reserve " + pc.getComputerId(), JOptionPane.PLAIN_MESSAGE);
         if (slot == null) {
             return;

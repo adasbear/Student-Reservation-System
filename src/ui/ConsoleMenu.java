@@ -226,7 +226,7 @@ public class ConsoleMenu {
         String id = scanner.nextLine();
         Computer pc = labService.findById(id);
 
-        System.out.print("Enter Time Slot (example: 10:00-12:00): ");
+        System.out.print("Enter Time Slot as start-end (example: 09:00-11:00): ");
         String slot = scanner.nextLine();
 
         String message = reservationService.reserveComputer(pc, student.getUsername(), slot);
