@@ -89,9 +89,13 @@ public class AdminDashboardFrame extends JFrame {
         JButton addButton = UiTheme.primaryButton("Add Computer");
         JButton removeButton = UiTheme.secondaryButton("Remove Computer");
         JButton statusButton = UiTheme.secondaryButton("Update Status");
+        JButton editButton = UiTheme.secondaryButton("Edit Computer");
+        JButton softwareButton = UiTheme.secondaryButton("Manage Software");
         rowOne.add(addButton);
         rowOne.add(removeButton);
         rowOne.add(statusButton);
+        rowOne.add(editButton);
+        rowOne.add(softwareButton);
 
         JPanel rowTwo = UiTheme.transparentPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         JButton reservationsButton = UiTheme.secondaryButton("View All Reservations");
@@ -123,6 +127,8 @@ public class AdminDashboardFrame extends JFrame {
         addButton.addActionListener(e -> addComputer());
         removeButton.addActionListener(e -> removeComputer());
         statusButton.addActionListener(e -> updateComputerStatus());
+        editButton.addActionListener(e -> editComputer());
+        softwareButton.addActionListener(e -> manageSoftware());
         reservationsButton.addActionListener(e -> showAllReservations());
         maintenanceButton.addActionListener(e -> manageMaintenance());
         usersButton.addActionListener(e -> showAllUsers());
@@ -335,6 +341,102 @@ public class AdminDashboardFrame extends JFrame {
                     "Update Status", JOptionPane.WARNING_MESSAGE);
         }
         refresh();
+    }
+
+    private void editComputer() {
+        String id = JOptionPane.showInputDialog(this, "Computer ID to edit (example: PC-001):",
+                "Edit Computer", JOptionPane.PLAIN_MESSAGE);
+        if (id == null) {
+            return;
+        }
+        Computer pc = labService.findById(id);
+        if (pc == null) {
+            JOptionPane.showMessageDialog(this, "Computer not found.",
+                    "Edit Computer", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String name = (String) JOptionPane.showInputDialog(this,
+                "New name for " + pc.getComputerId() + ":",
+                "Edit Computer", JOptionPane.PLAIN_MESSAGE, null, null, pc.getName());
+        if (name == null) {
+            return;
+        }
+        String room = (String) JOptionPane.showInputDialog(this,
+                "New room for " + pc.getComputerId() + " (Lab-A, Lab-B, or Lab-C):",
+                "Edit Computer", JOptionPane.PLAIN_MESSAGE, null, null, pc.getRoom());
+        if (room == null) {
+            return;
+        }
+        if (name.trim().isEmpty() || room.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Name and room cannot be empty.",
+                    "Edit Computer", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (labService.editComputer(pc.getComputerId(), name, room)) {
+            JOptionPane.showMessageDialog(this, "Computer updated.",
+                    "Edit Computer", JOptionPane.INFORMATION_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(this, "Could not update that computer.",
+                    "Edit Computer", JOptionPane.WARNING_MESSAGE);
+        }
+        refresh();
+    }
+
+    private void manageSoftware() {
+        String id = JOptionPane.showInputDialog(this, "Computer ID (example: PC-001):",
+                "Manage Software", JOptionPane.PLAIN_MESSAGE);
+        if (id == null) {
+            return;
+        }
+        Computer pc = labService.findById(id);
+        if (pc == null) {
+            JOptionPane.showMessageDialog(this, "Computer not found.",
+                    "Manage Software", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String[] options = {"Add Software", "Remove Software", "Close"};
+        while (true) {
+            String current = pc.getInstalledSoftware().isEmpty()
+                    ? "(none)" : String.join(", ", pc.getInstalledSoftware());
+            int choice = JOptionPane.showOptionDialog(this,
+                    "Software on " + pc.getComputerId() + ": " + current,
+                    "Manage Software",
+                    JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
+                    null, options, options[0]);
+            if (choice == 0) {
+                String sw = JOptionPane.showInputDialog(this,
+                        "Software to add (example: Java):",
+                        "Add Software", JOptionPane.PLAIN_MESSAGE);
+                if (sw != null) {
+                    if (labService.addSoftware(pc.getComputerId(), sw)) {
+                        JOptionPane.showMessageDialog(this, "Software added.",
+                                "Manage Software", JOptionPane.INFORMATION_MESSAGE);
+                    } else {
+                        JOptionPane.showMessageDialog(this,
+                                "Software is empty or already installed.",
+                                "Manage Software", JOptionPane.WARNING_MESSAGE);
+                    }
+                    refresh();
+                }
+            } else if (choice == 1) {
+                String sw = JOptionPane.showInputDialog(this,
+                        "Software to remove (example: Java):",
+                        "Remove Software", JOptionPane.PLAIN_MESSAGE);
+                if (sw != null) {
+                    if (labService.removeSoftware(pc.getComputerId(), sw)) {
+                        JOptionPane.showMessageDialog(this, "Software removed.",
+                                "Manage Software", JOptionPane.INFORMATION_MESSAGE);
+                    } else {
+                        JOptionPane.showMessageDialog(this,
+                                "That software is not installed on this computer.",
+                                "Manage Software", JOptionPane.WARNING_MESSAGE);
+                    }
+                    refresh();
+                }
+            } else {
+                break;
+            }
+        }
     }
 
     private void showAllUsers() {

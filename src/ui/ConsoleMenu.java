@@ -156,6 +156,8 @@ public class ConsoleMenu {
             System.out.println("5. Remove Computer");
             System.out.println("6. Update Computer Status");
             System.out.println("7. View Registered Users");
+            System.out.println("8. Edit Computer");
+            System.out.println("9. Manage Software");
             System.out.println("0. Logout");
             System.out.print("Choose an option: ");
 
@@ -175,6 +177,10 @@ public class ConsoleMenu {
                 updateComputerStatusFlow();
             } else if (choice.equals("7")) {
                 showAllUsers();
+            } else if (choice.equals("8")) {
+                editComputerFlow();
+            } else if (choice.equals("9")) {
+                manageSoftwareFlow();
             } else if (choice.equals("0")) {
                 System.out.println("Admin logged out.");
                 break;
@@ -339,6 +345,63 @@ public class ConsoleMenu {
             System.out.println("Status of " + pc.getComputerId() + " updated to " + newStatus + ".");
         } else {
             System.out.println("Invalid status choice.");
+        }
+    }
+
+    private void editComputerFlow() {
+        System.out.print("Enter Computer ID to edit (example: PC-001): ");
+        String id = scanner.nextLine().trim();
+        Computer pc = labService.findById(id);
+        if (pc == null) {
+            System.out.println("Computer not found.");
+            return;
+        }
+        System.out.println("Current name: " + pc.getName() + " | Current room: " + pc.getRoom());
+        System.out.print("New Name: ");
+        String name = scanner.nextLine();
+        System.out.print("New Room (Lab-A, Lab-B, or Lab-C): ");
+        String room = scanner.nextLine();
+        if (labService.editComputer(pc.getComputerId(), name, room)) {
+            System.out.println("Computer updated.");
+        } else {
+            System.out.println("Name and room cannot be empty.");
+        }
+    }
+
+    private void manageSoftwareFlow() {
+        System.out.print("Enter Computer ID (example: PC-001): ");
+        String id = scanner.nextLine().trim();
+        Computer pc = labService.findById(id);
+        if (pc == null) {
+            System.out.println("Computer not found.");
+            return;
+        }
+        while (true) {
+            System.out.println("\nSoftware on " + pc.getComputerId() + ": " + pc.getInstalledSoftware());
+            System.out.println("1. Add Software   2. Remove Software   0. Back");
+            System.out.print("Choose an option: ");
+            String choice = scanner.nextLine().trim();
+            if (choice.equals("1")) {
+                System.out.print("Software to add (example: Java): ");
+                String sw = scanner.nextLine();
+                if (labService.addSoftware(pc.getComputerId(), sw)) {
+                    System.out.println("Software added.");
+                } else {
+                    System.out.println("Software is empty or already installed.");
+                }
+            } else if (choice.equals("2")) {
+                System.out.print("Software to remove (example: Java): ");
+                String sw = scanner.nextLine();
+                if (labService.removeSoftware(pc.getComputerId(), sw)) {
+                    System.out.println("Software removed.");
+                } else {
+                    System.out.println("That software is not installed on this computer.");
+                }
+            } else if (choice.equals("0")) {
+                break;
+            } else {
+                System.out.println("Invalid choice.");
+            }
         }
     }
 

@@ -105,6 +105,50 @@ public class LabService {
         return true;
     }
 
+    // Change the name and room of a computer by id
+    public boolean editComputer(String id, String newName, String newRoom) {
+        Computer pc = findById(id);
+        if (pc == null || newName == null || newRoom == null) {
+            return false;
+        }
+        if (newName.trim().isEmpty() || newRoom.trim().isEmpty()) {
+            return false;
+        }
+        pc.setName(newName.trim());
+        pc.setRoom(newRoom.trim());
+        return true;
+    }
+
+    // Add software to a computer (ignores case and does not add duplicates)
+    public boolean addSoftware(String id, String sw) {
+        Computer pc = findById(id);
+        if (pc == null || sw == null || sw.trim().isEmpty()) {
+            return false;
+        }
+        if (pc.hasSoftware(sw)) {
+            return false;
+        }
+        pc.addSoftware(sw.trim());
+        return true;
+    }
+
+    // Remove software from a computer (ignores case)
+    public boolean removeSoftware(String id, String sw) {
+        Computer pc = findById(id);
+        if (pc == null || sw == null || sw.trim().isEmpty()) {
+            return false;
+        }
+        java.util.Iterator<String> it = pc.getInstalledSoftware().iterator();
+        while (it.hasNext()) {
+            String existing = it.next();
+            if (existing.equalsIgnoreCase(sw.trim())) {
+                it.remove();
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Change the status of a computer by id
     public boolean updateComputerStatus(String id, ComputerStatus status) {
         Computer pc = findById(id);
