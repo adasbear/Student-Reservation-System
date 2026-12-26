@@ -151,7 +151,7 @@ public class LoginFrame extends JFrame {
         User user = authService.login(username, password, role);
         if (user == null) {
             JOptionPane.showMessageDialog(this,
-                    "Wrong username, password, or role.",
+                    authService.getLastLoginMessage(),
                     "Login failed", JOptionPane.ERROR_MESSAGE);
             return;
         }

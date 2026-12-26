@@ -448,9 +448,77 @@ public class AdminDashboardFrame extends JFrame {
         }
         StringBuilder sb = new StringBuilder();
         for (User u : users) {
-            sb.append(u.getUsername()).append("  -  ").append(u.getRole()).append("\n");
+            sb.append(u.getUsername()).append("  -  ").append(u.getRole())
+                    .append("  -  ").append(u.isActive() ? "Active" : "Inactive").append("\n");
         }
         showTextDialog("Registered Users", sb.toString());
+        manageStudentAccount();
+    }
+
+    // Admin actions for student accounts: disable, enable, delete, reset password
+    private void manageStudentAccount() {
+        String[] options = {"Disable Student", "Enable Student", "Delete Student", "Reset Password", "Close"};
+        int choice = JOptionPane.showOptionDialog(this,
+                "Choose an action for a student account:",
+                "Manage Student Accounts",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
+                null, options, options[0]);
+        if (choice < 0 || choice == 4) {
+            return;
+        }
+        String username = JOptionPane.showInputDialog(this,
+                "Student username (example: student1):",
+                "Manage Student Accounts", JOptionPane.PLAIN_MESSAGE);
+        if (username == null || username.trim().isEmpty()) {
+            return;
+        }
+
+        if (choice == 0) {
+            if (authService.setStudentActive(username, false)) {
+                JOptionPane.showMessageDialog(this, "Student disabled.",
+                        "Manage Student Accounts", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(this, "Student not found. Admin accounts cannot be changed.",
+                        "Manage Student Accounts", JOptionPane.WARNING_MESSAGE);
+            }
+        } else if (choice == 1) {
+            if (authService.setStudentActive(username, true)) {
+                JOptionPane.showMessageDialog(this, "Student enabled.",
+                        "Manage Student Accounts", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(this, "Student not found. Admin accounts cannot be changed.",
+                        "Manage Student Accounts", JOptionPane.WARNING_MESSAGE);
+            }
+        } else if (choice == 2) {
+            int answer = JOptionPane.showConfirmDialog(this,
+                    "Delete student account " + username.trim() + "?",
+                    "Delete Student", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+            if (answer != JOptionPane.YES_OPTION) {
+                return;
+            }
+            if (authService.deleteStudent(username)) {
+                JOptionPane.showMessageDialog(this, "Student deleted.",
+                        "Manage Student Accounts", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(this, "Student not found. Admin accounts cannot be deleted.",
+                        "Manage Student Accounts", JOptionPane.WARNING_MESSAGE);
+            }
+        } else if (choice == 3) {
+            String newPassword = JOptionPane.showInputDialog(this,
+                    "New password for " + username.trim() + ":",
+                    "Reset Password", JOptionPane.PLAIN_MESSAGE);
+            if (newPassword == null || newPassword.isEmpty()) {
+                return;
+            }
+            if (authService.resetPassword(username, newPassword)) {
+                JOptionPane.showMessageDialog(this, "Password reset.",
+                        "Manage Student Accounts", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(this, "Student not found. Admin accounts cannot be changed.",
+                        "Manage Student Accounts", JOptionPane.WARNING_MESSAGE);
+            }
+        }
+        refresh();
     }
 
     // Show read-only text in a scrollable message dialog

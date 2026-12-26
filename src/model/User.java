@@ -6,6 +6,7 @@ public abstract class User {
     private String password;
     private String fullName;
     private UserRole role;
+    private boolean active = true;
 
     public User(String username, String password, String fullName, UserRole role) {
         this.username = username;
@@ -20,6 +21,18 @@ public abstract class User {
 
     public boolean checkPassword(String input) {
         return password.equals(input);
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
     public String getFullName() {

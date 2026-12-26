@@ -11,6 +11,7 @@ import java.util.HashMap;
 // Handles login and student account registration
 public class AuthService {
     private HashMap<String, User> users = new HashMap<>();
+    private String lastLoginMessage = "Wrong username, password, or role.";
 
     public AuthService() {
         // Add some default accounts for testing
@@ -21,6 +22,7 @@ public class AuthService {
 
     // Check username, password, and role
     public User login(String username, String password, UserRole role) {
+        lastLoginMessage = "Wrong username, password, or role.";
         String key = username.trim().toLowerCase();
         User user = users.get(key);
 
@@ -33,7 +35,16 @@ public class AuthService {
         if (!user.checkPassword(password)) {
             return null;
         }
+        if (!user.isActive()) {
+            lastLoginMessage = "This account is disabled. Contact the administrator.";
+            return null;
+        }
         return user;
+    }
+
+    // Explain why the last login failed
+    public String getLastLoginMessage() {
+        return lastLoginMessage;
     }
 
     // Create a new student account
@@ -54,5 +65,57 @@ public class AuthService {
     // Return all registered users (used by the admin View Registered Users option)
     public ArrayList<User> getAllUsers() {
         return new ArrayList<>(users.values());
+    }
+
+    // Return only student accounts
+    public ArrayList<User> getAllStudents() {
+        ArrayList<User> students = new ArrayList<>();
+        for (User u : users.values()) {
+            if (u.getRole() == UserRole.STUDENT) {
+                students.add(u);
+            }
+        }
+        return students;
+    }
+
+    // Enable or disable a student account
+    public boolean setStudentActive(String username, boolean active) {
+        User user = findStudent(username);
+        if (user == null) {
+            return false;
+        }
+        user.setActive(active);
+        return true;
+    }
+
+    // Delete a student account (admin accounts are never deleted)
+    public boolean deleteStudent(String username) {
+        User user = findStudent(username);
+        if (user == null) {
+            return false;
+        }
+        users.remove(user.getUsername().trim().toLowerCase());
+        return true;
+    }
+
+    // Set a new password for a student account
+    public boolean resetPassword(String username, String newPassword) {
+        User user = findStudent(username);
+        if (user == null || newPassword == null || newPassword.isEmpty()) {
+            return false;
+        }
+        user.setPassword(newPassword);
+        return true;
+    }
+
+    private User findStudent(String username) {
+        if (username == null) {
+            return null;
+        }
+        User user = users.get(username.trim().toLowerCase());
+        if (user == null || user.getRole() != UserRole.STUDENT) {
+            return null;
+        }
+        return user;
     }
 }

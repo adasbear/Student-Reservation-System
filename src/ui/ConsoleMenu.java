@@ -70,7 +70,7 @@ public class ConsoleMenu {
 
         User user = authService.login(username, password, role);
         if (user == null) {
-            System.out.println("Wrong username, password, or role.");
+            System.out.println(authService.getLastLoginMessage());
             return;
         }
 
@@ -413,7 +413,47 @@ public class ConsoleMenu {
         }
         System.out.println("\n--- Registered Users (" + users.size() + ") ---");
         for (User u : users) {
-            System.out.println(u.getUsername() + " | " + u.getRole());
+            System.out.println(u.getUsername() + " | " + u.getRole() + " | "
+                    + (u.isActive() ? "Active" : "Inactive"));
+        }
+
+        System.out.println("\n1. Disable Student   2. Enable Student   3. Delete Student   4. Reset Password   0. Back");
+        System.out.print("Choose an action: ");
+        String action = scanner.nextLine().trim();
+        if (action.equals("0") || action.isEmpty()) {
+            return;
+        }
+        System.out.print("Student username (example: student1): ");
+        String username = scanner.nextLine().trim();
+
+        if (action.equals("1")) {
+            if (authService.setStudentActive(username, false)) {
+                System.out.println("Student disabled.");
+            } else {
+                System.out.println("Student not found. Admin accounts cannot be changed.");
+            }
+        } else if (action.equals("2")) {
+            if (authService.setStudentActive(username, true)) {
+                System.out.println("Student enabled.");
+            } else {
+                System.out.println("Student not found. Admin accounts cannot be changed.");
+            }
+        } else if (action.equals("3")) {
+            if (authService.deleteStudent(username)) {
+                System.out.println("Student deleted.");
+            } else {
+                System.out.println("Student not found. Admin accounts cannot be deleted.");
+            }
+        } else if (action.equals("4")) {
+            System.out.print("New password: ");
+            String newPassword = scanner.nextLine();
+            if (authService.resetPassword(username, newPassword)) {
+                System.out.println("Password reset.");
+            } else {
+                System.out.println("Student not found or password is empty.");
+            }
+        } else {
+            System.out.println("Invalid choice.");
         }
     }
 
