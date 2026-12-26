@@ -10,6 +10,7 @@ import service.MaintenanceService;
 import service.ReservationService;
 
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -35,6 +36,16 @@ public class StudentDashboardFrame extends JFrame {
     private final JTable table = new JTable(tableModel);
     private final JTextField searchField = UiTheme.textField(16);
     private String lastQuery = ""; // empty means "show available computers"
+    private static final String[] TIME_OPTIONS = buildTimeOptions();
+
+    private static String[] buildTimeOptions() {
+        String[] times = new String[21];
+        int index = 0;
+        for (int minutes = 8 * 60; minutes <= 18 * 60; minutes += 30) {
+            times[index++] = String.format("%02d:%02d", minutes / 60, minutes % 60);
+        }
+        return times;
+    }
 
     public StudentDashboardFrame(User student,
                                  AuthService authService,
@@ -145,18 +156,28 @@ public class StudentDashboardFrame extends JFrame {
         if (pc == null) {
             return;
         }
-        String slot = JOptionPane.showInputDialog(this,
-                "Enter time slot as start-end (example: 09:00-11:00):",
-                "Reserve " + pc.getComputerId(), JOptionPane.PLAIN_MESSAGE);
-        if (slot == null) {
+        JComboBox<String> startBox = new JComboBox<>(TIME_OPTIONS);
+        JComboBox<String> endBox = new JComboBox<>(TIME_OPTIONS);
+        UiTheme.styleCombo(startBox);
+        UiTheme.styleCombo(endBox);
+        startBox.setSelectedItem("09:00");
+        endBox.setSelectedItem("10:00");
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        panel.add(UiTheme.label("Start time", UiTheme.medium(12), UiTheme.SUB_DARK));
+        panel.add(startBox);
+        panel.add(UiTheme.label("End time", UiTheme.medium(12), UiTheme.SUB_DARK));
+        panel.add(endBox);
+        int answer = JOptionPane.showConfirmDialog(this, panel,
+                "Reserve " + pc.getComputerId(), JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (answer != JOptionPane.OK_OPTION) {
             return;
         }
-        if (slot.trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Time slot cannot be empty.",
+        if (endBox.getSelectedIndex() <= startBox.getSelectedIndex()) {
+            JOptionPane.showMessageDialog(this, "End time must be after start time.",
                     "Reserve", JOptionPane.WARNING_MESSAGE);
             return;
         }
-
+        String slot = startBox.getSelectedItem() + "-" + endBox.getSelectedItem();
         String message = reservationService.reserveComputer(pc, student.getUsername(), slot);
         JOptionPane.showMessageDialog(this, message, "Reservation", JOptionPane.INFORMATION_MESSAGE);
         refreshTable();
