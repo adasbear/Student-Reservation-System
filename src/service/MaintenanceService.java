@@ -25,6 +25,41 @@ public class MaintenanceService implements Serializable {
         return req;
     }
 
+    // Replace all requests with the given list and continue IDs after the highest one
+    public void loadRequests(ArrayList<MaintenanceRequest> loaded) {
+        requests.clear();
+        int maxId = 0;
+        if (loaded != null) {
+            for (MaintenanceRequest req : loaded) {
+                if (req == null) {
+                    continue;
+                }
+                requests.add(req);
+                int number = idNumber(req.getRequestId(), "MNT-");
+                if (number > maxId) {
+                    maxId = number;
+                }
+            }
+        }
+        nextId = maxId + 1;
+    }
+
+    // Read the number part of an ID like MNT-3
+    private static int idNumber(String id, String prefix) {
+        if (id == null) {
+            return 0;
+        }
+        String text = id.trim();
+        if (text.startsWith(prefix)) {
+            text = text.substring(prefix.length());
+        }
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
     public ArrayList<MaintenanceRequest> getAllRequests() {
         return requests;
     }

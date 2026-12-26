@@ -65,6 +65,19 @@ public class AuthService implements Serializable {
         return true;
     }
 
+    // Replace all users with the given list (used when loading from the database)
+    public void loadUsers(ArrayList<User> loaded) {
+        users.clear();
+        if (loaded == null) {
+            return;
+        }
+        for (User user : loaded) {
+            if (user != null && user.getUsername() != null) {
+                users.put(user.getUsername().trim().toLowerCase(), user);
+            }
+        }
+    }
+
     public int getUserCount() {
         return users.size();
     }

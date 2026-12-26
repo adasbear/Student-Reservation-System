@@ -53,6 +53,21 @@ public class LabService implements Serializable {
         }
     }
 
+    // Replace all computers with the given list (used when loading from the database)
+    public void loadComputers(ArrayList<Computer> loaded) {
+        computers.clear();
+        computerMap.clear();
+        if (loaded == null) {
+            return;
+        }
+        for (Computer pc : loaded) {
+            if (pc != null && pc.getComputerId() != null) {
+                computers.add(pc);
+                computerMap.put(pc.getComputerId(), pc);
+            }
+        }
+    }
+
     public ArrayList<Computer> getAllComputers() {
         return computers;
     }

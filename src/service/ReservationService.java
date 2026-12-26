@@ -101,6 +101,48 @@ public class ReservationService implements Serializable {
         return "Reservation confirmed! Your ID is " + resId + " for " + pc.getComputerId() + " (" + timeSlot.trim() + ").";
     }
 
+    // Replace all reservations with the given list and continue IDs after the highest one
+    public void loadReservations(ArrayList<Reservation> loaded) {
+        allReservations.clear();
+        reservationsByComputer.clear();
+        int maxId = 0;
+        if (loaded != null) {
+            for (Reservation r : loaded) {
+                if (r == null) {
+                    continue;
+                }
+                allReservations.add(r);
+                ArrayList<Reservation> list = reservationsByComputer.get(r.getComputerId());
+                if (list == null) {
+                    list = new ArrayList<>();
+                    reservationsByComputer.put(r.getComputerId(), list);
+                }
+                list.add(r);
+                int number = idNumber(r.getReservationId(), "RES-");
+                if (number > maxId) {
+                    maxId = number;
+                }
+            }
+        }
+        nextId = maxId + 1;
+    }
+
+    // Read the number part of an ID like RES-3
+    private static int idNumber(String id, String prefix) {
+        if (id == null) {
+            return 0;
+        }
+        String text = id.trim();
+        if (text.startsWith(prefix)) {
+            text = text.substring(prefix.length());
+        }
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
     public ArrayList<Reservation> getReservationsForStudent(String username) {
         ArrayList<Reservation> mine = new ArrayList<>();
         for (Reservation r : allReservations) {

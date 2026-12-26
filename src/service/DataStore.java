@@ -38,22 +38,35 @@ public class DataStore {
         return new File(System.getProperty("user.dir"), FILE_NAME);
     }
 
-    // Save all data to the data file. Returns true on success.
+    // Save all data to the data file and to the database (if configured).
+    // Returns true on success.
     public static boolean save(Data data) {
         if (data == null) {
             return false;
         }
+        boolean fileOk;
         try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(getFile()))) {
             out.writeObject(data);
-            return true;
+            fileOk = true;
         } catch (Exception e) {
             System.out.println("Could not save data: " + e.getMessage());
-            return false;
+            fileOk = false;
         }
+        boolean dbOk = true;
+        if (SupabaseStore.isConfigured()) {
+            dbOk = SupabaseStore.saveAll(data);
+        }
+        return fileOk && dbOk;
     }
 
-    // Load saved data, or return null if the file is missing or cannot be read
+    // Load data from the database if it is configured and reachable.
+    // Otherwise load saved data from the local file.
+    // Returns null if there is no data yet, so the app starts with the default data.
     public static Data load() {
+        Data fromDb = SupabaseStore.loadData();
+        if (fromDb != null) {
+            return fromDb;
+        }
         File file = getFile();
         if (!file.isFile()) {
             return null;

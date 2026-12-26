@@ -28,6 +28,14 @@ public class MaintenanceRequest implements Serializable {
         return computerId;
     }
 
+    public String getReportedBy() {
+        return reportedBy;
+    }
+
+    public String getIssue() {
+        return issue;
+    }
+
     public MaintenanceStatus getStatus() {
         return status;
     }

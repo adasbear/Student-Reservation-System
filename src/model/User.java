@@ -23,6 +23,10 @@ public abstract class User implements Serializable {
         return username;
     }
 
+    public String getPassword() {
+        return password;
+    }
+
     public boolean checkPassword(String input) {
         return password.equals(input);
     }
