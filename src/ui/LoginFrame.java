@@ -35,7 +35,7 @@ public class LoginFrame extends JFrame {
 
     private final JTextField usernameField = UiTheme.textField(20);
     private final JPasswordField passwordField = UiTheme.passwordField(20);
-    private final JComboBox<String> roleBox = new JComboBox<>(new String[]{"Student", "Administrator"});
+    private final JComboBox<String> roleBox = new JComboBox<>(new String[]{"Student", "Teacher", "Worker", "Administrator"});
     private final JButton loginButton = UiTheme.primaryButton("Login");
     private final JButton registerButton = UiTheme.secondaryButton("Register New Student");
 
@@ -89,7 +89,7 @@ public class LoginFrame extends JFrame {
         card.add(Box.createVerticalStrut(8));
         card.add(left(UiTheme.label("Sign in to your account", UiTheme.bold(22), UiTheme.PRIMARY)));
         card.add(Box.createVerticalStrut(6));
-        card.add(left(UiTheme.label("Use your student or administrator account to continue.",
+        card.add(left(UiTheme.label("Use your student, teacher, worker, or administrator account to continue.",
                 UiTheme.regular(13), UiTheme.SUB)));
         card.add(Box.createVerticalStrut(20));
 
@@ -110,7 +110,7 @@ public class LoginFrame extends JFrame {
         card.add(buttons);
 
         card.add(Box.createVerticalStrut(14));
-        card.add(left(UiTheme.label("Demo accounts:  student1 / 1234   ·   admin1 / admin123",
+        card.add(left(UiTheme.label("Demo accounts:  student1 / 1234   ·   teacher1 / 1234   ·   worker1 / 1234   ·   admin1 / admin123",
                 UiTheme.regular(12), UiTheme.SUB)));
 
         center.add(card);
@@ -146,7 +146,16 @@ public class LoginFrame extends JFrame {
     private void login() {
         String username = usernameField.getText().trim();
         String password = new String(passwordField.getPassword());
-        UserRole role = roleBox.getSelectedIndex() == 0 ? UserRole.STUDENT : UserRole.ADMIN;
+        UserRole role;
+        if (roleBox.getSelectedIndex() == 1) {
+            role = UserRole.TEACHER;
+        } else if (roleBox.getSelectedIndex() == 2) {
+            role = UserRole.WORKER;
+        } else if (roleBox.getSelectedIndex() == 3) {
+            role = UserRole.ADMIN;
+        } else {
+            role = UserRole.STUDENT;
+        }
 
         User user = authService.login(username, password, role);
         if (user == null) {

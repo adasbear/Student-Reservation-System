@@ -40,8 +40,10 @@ public class ConsoleMenu {
             System.out.println("            Biotech Group 6");
             System.out.println("==========================================");
             System.out.println("1. Login as Student  (demo: student1 / 1234)");
-            System.out.println("2. Login as Admin    (demo: admin1 / admin123)");
-            System.out.println("3. Register New Student");
+            System.out.println("2. Login as Teacher  (demo: teacher1 / 1234)");
+            System.out.println("3. Login as Worker   (demo: worker1 / 1234)");
+            System.out.println("4. Login as Admin    (demo: admin1 / admin123)");
+            System.out.println("5. Register New Student");
             System.out.println("0. Exit");
             System.out.print("Choose an option: ");
 
@@ -50,8 +52,12 @@ public class ConsoleMenu {
             if (choice.equals("1")) {
                 loginFlow(UserRole.STUDENT);
             } else if (choice.equals("2")) {
-                loginFlow(UserRole.ADMIN);
+                loginFlow(UserRole.TEACHER);
             } else if (choice.equals("3")) {
+                loginFlow(UserRole.WORKER);
+            } else if (choice.equals("4")) {
+                loginFlow(UserRole.ADMIN);
+            } else if (choice.equals("5")) {
                 registerFlow();
             } else if (choice.equals("0")) {
                 System.out.println("Goodbye!");
@@ -104,7 +110,7 @@ public class ConsoleMenu {
 
     private void studentMenu(User student) {
         while (true) {
-            System.out.println("\n--- Student Menu ---");
+            System.out.println("\n--- " + student.getRole() + " Menu ---");
             System.out.println("1. View Available Computers");
             System.out.println("2. Reserve a Computer");
             System.out.println("3. Cancel a Reservation");

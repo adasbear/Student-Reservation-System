@@ -2,8 +2,10 @@ package service;
 
 import model.Administrator;
 import model.Student;
+import model.Teacher;
 import model.User;
 import model.UserRole;
+import model.Worker;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,6 +19,8 @@ public class AuthService {
         // Add some default accounts for testing
         users.put("student1", new Student("student1", "1234", "Abebe Bikila", "Biotechnology"));
         users.put("student2", new Student("student2", "1234", "Sara Tadesse", "Biotechnology"));
+        users.put("teacher1", new Teacher("teacher1", "1234", "Tewodros Alemu", "Computer Science"));
+        users.put("worker1", new Worker("worker1", "1234", "Marta Girma", "Lab Support"));
         users.put("admin1", new Administrator("admin1", "admin123", "Lab Admin"));
     }
 
