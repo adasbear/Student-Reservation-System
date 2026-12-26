@@ -329,32 +329,50 @@ public class ConsoleMenu {
     }
 
     private void updateComputerStatusFlow() {
-        System.out.print("Enter Computer ID (example: PC-001): ");
-        String id = scanner.nextLine().trim();
-        Computer pc = labService.findById(id);
-        if (pc == null) {
-            System.out.println("Computer not found.");
+        ArrayList<Computer> all = labService.getAllComputers();
+        System.out.println("\n--- Computers (" + all.size() + ") ---");
+        for (int i = 0; i < all.size(); i++) {
+            System.out.println((i + 1) + ". " + all.get(i));
+        }
+        System.out.print("Choose a computer number (0 to go back): ");
+        int pcNumber = readNumber(scanner.nextLine());
+        if (pcNumber == 0) {
             return;
         }
-        System.out.println("Current status of " + pc.getComputerId() + ": " + pc.getStatus());
-        System.out.println("1. Available   2. Reserved   3. Occupied   4. Maintenance");
-        String statusChoice = scanner.nextLine().trim();
-
-        ComputerStatus newStatus = null;
-        if (statusChoice.equals("1")) {
-            newStatus = ComputerStatus.AVAILABLE;
-        } else if (statusChoice.equals("2")) {
-            newStatus = ComputerStatus.RESERVED;
-        } else if (statusChoice.equals("3")) {
-            newStatus = ComputerStatus.OCCUPIED;
-        } else if (statusChoice.equals("4")) {
-            newStatus = ComputerStatus.UNDER_MAINTENANCE;
+        if (pcNumber < 1 || pcNumber > all.size()) {
+            System.out.println("Invalid choice.");
+            return;
         }
+        Computer pc = all.get(pcNumber - 1);
 
-        if (newStatus != null && labService.updateComputerStatus(pc.getComputerId(), newStatus)) {
+        ComputerStatus[] statuses = ComputerStatus.values();
+        System.out.println("Current status of " + pc.getComputerId() + ": " + pc.getStatus());
+        for (int i = 0; i < statuses.length; i++) {
+            System.out.println((i + 1) + ". " + statuses[i]);
+        }
+        System.out.print("Choose a status number (0 to go back): ");
+        int statusNumber = readNumber(scanner.nextLine());
+        if (statusNumber == 0) {
+            return;
+        }
+        if (statusNumber < 1 || statusNumber > statuses.length) {
+            System.out.println("Invalid status choice.");
+            return;
+        }
+        ComputerStatus newStatus = statuses[statusNumber - 1];
+
+        if (labService.updateComputerStatus(pc.getComputerId(), newStatus)) {
             System.out.println("Status of " + pc.getComputerId() + " updated to " + newStatus + ".");
         } else {
-            System.out.println("Invalid status choice.");
+            System.out.println("Could not update status.");
+        }
+    }
+
+    private int readNumber(String text) {
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            return -1;
         }
     }
 

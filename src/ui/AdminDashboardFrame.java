@@ -292,45 +292,31 @@ public class AdminDashboardFrame extends JFrame {
     }
 
     private void updateComputerStatus() {
-        String id = JOptionPane.showInputDialog(this, "Computer ID (example: PC-001):",
-                "Update Status", JOptionPane.PLAIN_MESSAGE);
-        if (id == null) {
-            return;
-        }
-        if (id.trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please enter a computer ID.",
+        int row = table.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Please select a computer from the list first.",
                     "Update Status", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        Computer pc = labService.findById(id);
-        if (pc == null) {
-            JOptionPane.showMessageDialog(this, "Computer not found.",
-                    "Update Status", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
+        Computer pc = tableModel.getComputerAt(row);
 
-        String[] options = {"Available", "Reserved", "Occupied", "Maintenance"};
+        ComputerStatus[] statuses = ComputerStatus.values();
+        String[] options = new String[statuses.length];
+        for (int i = 0; i < statuses.length; i++) {
+            options[i] = statuses[i].name();
+        }
         String choice = (String) JOptionPane.showInputDialog(this,
-                "Current status of " + pc.getComputerId() + ": " + pc.getStatus() + "\nChoose new status:",
+                pc.getComputerId() + " - " + pc.getName() + " (" + pc.getRoom() + ")\n"
+                        + "Current status: " + pc.getStatus() + "\nChoose new status:",
                 "Update Status",
                 JOptionPane.PLAIN_MESSAGE,
                 null,
                 options,
-                options[0]);
+                pc.getStatus().name());
         if (choice == null) {
             return;
         }
-
-        ComputerStatus newStatus;
-        if (choice.equals("Reserved")) {
-            newStatus = ComputerStatus.RESERVED;
-        } else if (choice.equals("Occupied")) {
-            newStatus = ComputerStatus.OCCUPIED;
-        } else if (choice.equals("Maintenance")) {
-            newStatus = ComputerStatus.UNDER_MAINTENANCE;
-        } else {
-            newStatus = ComputerStatus.AVAILABLE;
-        }
+        ComputerStatus newStatus = ComputerStatus.valueOf(choice);
 
         if (labService.updateComputerStatus(pc.getComputerId(), newStatus)) {
             JOptionPane.showMessageDialog(this,
