@@ -20,11 +20,13 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
 import javax.swing.BoxLayout;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.GridLayout;
 import java.util.ArrayList;
 
 // Admin view: summary counts, computers table by room, add computer,
@@ -253,26 +255,18 @@ public class AdminDashboardFrame extends JFrame {
     }
 
     private void removeComputer() {
-        String id = JOptionPane.showInputDialog(this, "Computer ID to remove (example: PC-121):",
-                "Remove Computer", JOptionPane.PLAIN_MESSAGE);
-        if (id == null) {
-            return;
-        }
-        if (id.trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please enter a computer ID.",
+        int row = table.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Please select a computer from the list first.",
                     "Remove Computer", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        Computer pc = labService.findById(id);
-        if (pc == null) {
-            JOptionPane.showMessageDialog(this, "Computer not found.",
-                    "Remove Computer", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
+        Computer pc = tableModel.getComputerAt(row);
 
         int answer = JOptionPane.showConfirmDialog(this,
                 "Remove " + pc.getComputerId() + " (" + pc.getName() + ") from " + pc.getRoom() + "?\n"
-                        + "Active reservations for this computer will be cancelled.",
+                        + "Active reservations for this computer will be cancelled.\n"
+                        + "This cannot be undone.",
                 "Remove Computer", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
         if (answer != JOptionPane.YES_OPTION) {
             return;
@@ -330,29 +324,33 @@ public class AdminDashboardFrame extends JFrame {
     }
 
     private void editComputer() {
-        String id = JOptionPane.showInputDialog(this, "Computer ID to edit (example: PC-001):",
-                "Edit Computer", JOptionPane.PLAIN_MESSAGE);
-        if (id == null) {
-            return;
-        }
-        Computer pc = labService.findById(id);
-        if (pc == null) {
-            JOptionPane.showMessageDialog(this, "Computer not found.",
+        int row = table.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Please select a computer from the list first.",
                     "Edit Computer", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        String name = (String) JOptionPane.showInputDialog(this,
-                "New name for " + pc.getComputerId() + ":",
-                "Edit Computer", JOptionPane.PLAIN_MESSAGE, null, null, pc.getName());
-        if (name == null) {
+        Computer pc = tableModel.getComputerAt(row);
+
+        JTextField idField = new JTextField(pc.getComputerId());
+        idField.setEditable(false);
+        JTextField nameField = new JTextField(pc.getName(), 20);
+        JTextField roomField = new JTextField(pc.getRoom(), 20);
+        JPanel form = new JPanel(new GridLayout(3, 2, 8, 8));
+        form.add(new JLabel("Computer ID:"));
+        form.add(idField);
+        form.add(new JLabel("Name:"));
+        form.add(nameField);
+        form.add(new JLabel("Room (Lab-A, Lab-B, or Lab-C):"));
+        form.add(roomField);
+
+        int answer = JOptionPane.showConfirmDialog(this, form, "Edit Computer",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (answer != JOptionPane.OK_OPTION) {
             return;
         }
-        String room = (String) JOptionPane.showInputDialog(this,
-                "New room for " + pc.getComputerId() + " (Lab-A, Lab-B, or Lab-C):",
-                "Edit Computer", JOptionPane.PLAIN_MESSAGE, null, null, pc.getRoom());
-        if (room == null) {
-            return;
-        }
+        String name = nameField.getText();
+        String room = roomField.getText();
         if (name.trim().isEmpty() || room.trim().isEmpty()) {
             JOptionPane.showMessageDialog(this, "Name and room cannot be empty.",
                     "Edit Computer", JOptionPane.WARNING_MESSAGE);

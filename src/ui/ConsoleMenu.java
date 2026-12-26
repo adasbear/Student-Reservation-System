@@ -313,11 +313,15 @@ public class ConsoleMenu {
     }
 
     private void removeComputerFlow() {
-        System.out.print("Enter Computer ID to remove (example: PC-121): ");
-        String id = scanner.nextLine().trim();
-        Computer pc = labService.findById(id);
+        Computer pc = chooseComputer();
         if (pc == null) {
-            System.out.println("Computer not found.");
+            return;
+        }
+        System.out.print("Remove " + pc.getComputerId() + " (" + pc.getName() + ") from " + pc.getRoom()
+                + "? This cannot be undone. Active reservations will be cancelled. (yes/no): ");
+        String answer = scanner.nextLine().trim();
+        if (!answer.equalsIgnoreCase("yes") && !answer.equalsIgnoreCase("y")) {
+            System.out.println("Remove cancelled.");
             return;
         }
         int cancelled = reservationService.cancelAllForComputer(pc.getComputerId());
@@ -376,19 +380,40 @@ public class ConsoleMenu {
         }
     }
 
+    private Computer chooseComputer() {
+        ArrayList<Computer> all = labService.getAllComputers();
+        System.out.println("\n--- Computers (" + all.size() + ") ---");
+        for (int i = 0; i < all.size(); i++) {
+            System.out.println((i + 1) + ". " + all.get(i));
+        }
+        System.out.print("Choose a computer number (0 to go back): ");
+        int pcNumber = readNumber(scanner.nextLine());
+        if (pcNumber == 0) {
+            return null;
+        }
+        if (pcNumber < 1 || pcNumber > all.size()) {
+            System.out.println("Invalid choice.");
+            return null;
+        }
+        return all.get(pcNumber - 1);
+    }
+
     private void editComputerFlow() {
-        System.out.print("Enter Computer ID to edit (example: PC-001): ");
-        String id = scanner.nextLine().trim();
-        Computer pc = labService.findById(id);
+        Computer pc = chooseComputer();
         if (pc == null) {
-            System.out.println("Computer not found.");
             return;
         }
         System.out.println("Current name: " + pc.getName() + " | Current room: " + pc.getRoom());
-        System.out.print("New Name: ");
+        System.out.print("New Name (Enter to keep " + pc.getName() + "): ");
         String name = scanner.nextLine();
-        System.out.print("New Room (Lab-A, Lab-B, or Lab-C): ");
+        if (name.trim().isEmpty()) {
+            name = pc.getName();
+        }
+        System.out.print("New Room (Lab-A, Lab-B, or Lab-C; Enter to keep " + pc.getRoom() + "): ");
         String room = scanner.nextLine();
+        if (room.trim().isEmpty()) {
+            room = pc.getRoom();
+        }
         if (labService.editComputer(pc.getComputerId(), name, room)) {
             System.out.println("Computer updated.");
         } else {
