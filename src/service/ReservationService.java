@@ -57,6 +57,12 @@ public class ReservationService implements Serializable {
         if (pc == null) {
             return "Computer not found.";
         }
+        for (Reservation r : allReservations) {
+            if (r.isActive() && r.getUsername() != null && r.getUsername().equalsIgnoreCase(username)) {
+                return "You already have a reservation for " + r.getComputerId()
+                        + ". Cancel it first before making a new one.";
+            }
+        }
         if (pc.getStatus() == ComputerStatus.FAILED || pc.getStatus() == ComputerStatus.UNDER_MAINTENANCE) {
             return "Cannot reserve " + pc.getComputerId() + " because it is " + pc.getStatus() + ".";
         }
